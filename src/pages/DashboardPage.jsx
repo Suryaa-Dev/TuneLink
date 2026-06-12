@@ -59,7 +59,7 @@ export default function DashboardPage() {
     <div style={{ maxWidth: 1100, margin: '0 auto' }}>
 
       {/* ── Page header ──────────────────────────────────── */}
-      <div className="dashboard-header" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '32px', gap: '16px', flexWrap: 'wrap' }}>
+      <div className="dashboard-header" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '25px', gap: '16px', flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ fontSize: '1.8rem', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--color-text-primary)', marginBottom: '6px' }}>
             {name ? `${greeting}, ${name} 👋` : 'Your Library'}
@@ -78,10 +78,33 @@ export default function DashboardPage() {
 
       {/* Sync feedback */}
       {syncMsg && (
-        <div style={{ marginBottom: '20px', padding: '10px 16px', background: syncMsg.includes('failed') ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)', border: `1px solid ${syncMsg.includes('failed') ? 'rgba(239,68,68,0.3)' : 'rgba(34,197,94,0.3)'}`, borderRadius: 'var(--radius-md)', fontSize: '0.85rem', color: syncMsg.includes('failed') ? '#FCA5A5' : '#4ADE80' }}>
+        <div style={{ marginBottom: '2px', padding: '10px 16px', background: syncMsg.includes('failed') ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)', border: `1px solid ${syncMsg.includes('failed') ? 'rgba(239,68,68,0.3)' : 'rgba(34,197,94,0.3)'}`, borderRadius: 'var(--radius-md)', fontSize: '0.85rem', color: syncMsg.includes('failed') ? '#FCA5A5' : '#4ADE80' }}>
           {syncMsg}
         </div>
       )}
+
+      {/* ── Shared with me ───────────────────────────────── */}
+      <div style={{ marginTop: '2px', marginBottom:'20px' }}>
+        <SectionHeader icon={Users} title="Shared with me" count={invitedPlaylists.length} />
+
+        {loadingInvited ? (
+          <PlaylistGrid>
+            {Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)}
+          </PlaylistGrid>
+        ) : invitedPlaylists.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title="Nothing shared yet"
+            description="When someone invites you to one of their playlists and you accept, it appears here — ready to play."
+          />
+        ) : (
+          <PlaylistGrid>
+            {invitedPlaylists.map(pl => (
+              <SharedPlaylistCard key={pl.id} playlist={pl} />
+            ))}
+          </PlaylistGrid>
+        )}
+      </div>
 
       {/* ── My library ───────────────────────────────────── */}
       <SectionHeader icon={ListMusic} title="My library" count={playlists.length} />
@@ -130,28 +153,7 @@ export default function DashboardPage() {
         </PlaylistGrid>
       )}
 
-      {/* ── Shared with me ───────────────────────────────── */}
-      <div style={{ marginTop: '44px' }}>
-        <SectionHeader icon={Users} title="Shared with me" count={invitedPlaylists.length} />
-
-        {loadingInvited ? (
-          <PlaylistGrid>
-            {Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)}
-          </PlaylistGrid>
-        ) : invitedPlaylists.length === 0 ? (
-          <EmptyState
-            icon={Users}
-            title="Nothing shared yet"
-            description="When someone invites you to one of their playlists and you accept, it appears here — ready to play."
-          />
-        ) : (
-          <PlaylistGrid>
-            {invitedPlaylists.map(pl => (
-              <SharedPlaylistCard key={pl.id} playlist={pl} />
-            ))}
-          </PlaylistGrid>
-        )}
-      </div>
+      
 
       {/* Modals */}
       <ImportModal isOpen={importOpen} onClose={() => setImportOpen(false)} onSuccess={handleImportSuccess} />
